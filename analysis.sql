@@ -74,7 +74,7 @@ ORDER BY total_minutes DESC, u.user_id
 LIMIT 3;
 
 -- Q14. Users with no viewing records.
-SELECT u.full_name
+SELECT u.full_name, u.plan, u.is_active
 FROM users u
 LEFT JOIN views v ON u.user_id = v.user_id
 WHERE v.view_id IS NULL
@@ -85,3 +85,37 @@ SELECT full_name, monthly_price
 FROM users
 WHERE monthly_price > (SELECT AVG(monthly_price) FROM users)
 ORDER BY user_id;
+
+-- Q16. Cancelled users as a percentage of all listed users on each plan.
+SELECT plan,
+       COUNT(*) AS total_users,
+       SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END) AS cancelled_users,
+       ROUND(100.0 * SUM(CASE WHEN is_active = 0 THEN 1 ELSE 0 END)
+             / COUNT(*), 1) AS churn_pct
+FROM users
+GROUP BY plan
+ORDER BY churn_pct DESC, plan;
+
+-- Q17. Count users per country, treating case differences as one country.
+SELECT LOWER(country) AS country, COUNT(*) AS user_count
+FROM users
+GROUP BY LOWER(country)
+ORDER BY user_count DESC, country;
+
+-- Q18. Classify shows by rating, including unrated shows.
+SELECT title, rating,
+       CASE
+           WHEN rating IS NULL THEN 'Not rated yet'
+           WHEN rating >= 8 THEN 'Highly rated'
+           ELSE 'Average'
+       END AS rating_category
+FROM shows
+ORDER BY show_id;
+
+-- Extra 1. Active users and monthly subscription revenue per plan.
+SELECT plan, COUNT(*) AS active_users,
+       SUM(monthly_price) AS monthly_revenue
+FROM users
+WHERE is_active = 1
+GROUP BY plan
+ORDER BY monthly_revenue DESC;
