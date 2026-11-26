@@ -24,3 +24,15 @@ SELECT genre, AVG(rating) AS average_rating
 FROM shows
 GROUP BY genre
 ORDER BY average_rating DESC;
+
+-- Q7. Genres containing more than two shows.
+SELECT genre, COUNT(*) AS show_count
+FROM shows
+GROUP BY genre
+HAVING COUNT(*) > 2;
+
+-- Q8. Average minutes watched per device, highest first.
+SELECT device, AVG(minutes_watched) AS average_minutes
+FROM views
+GROUP BY device
+ORDER BY average_minutes DESC;
