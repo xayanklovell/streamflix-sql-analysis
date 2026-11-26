@@ -72,3 +72,16 @@ JOIN users u ON v.user_id = u.user_id
 GROUP BY u.user_id, u.full_name
 ORDER BY total_minutes DESC, u.user_id
 LIMIT 3;
+
+-- Q14. Users with no viewing records.
+SELECT u.full_name
+FROM users u
+LEFT JOIN views v ON u.user_id = v.user_id
+WHERE v.view_id IS NULL
+ORDER BY u.user_id;
+
+-- Q15. Users paying more than the average monthly subscription price.
+SELECT full_name, monthly_price
+FROM users
+WHERE monthly_price > (SELECT AVG(monthly_price) FROM users)
+ORDER BY user_id;
