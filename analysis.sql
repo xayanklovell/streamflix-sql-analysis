@@ -36,3 +36,39 @@ SELECT device, AVG(minutes_watched) AS average_minutes
 FROM views
 GROUP BY device
 ORDER BY average_minutes DESC;
+
+-- Q9. Viewing records with user names and show titles.
+SELECT v.view_id, u.full_name, s.title, v.minutes_watched
+FROM views v
+JOIN users u ON v.user_id = u.user_id
+JOIN shows s ON v.show_id = s.show_id;
+
+-- Q10. Total minutes watched per genre.
+SELECT s.genre, SUM(v.minutes_watched) AS total_minutes
+FROM views v
+JOIN shows s ON v.show_id = s.show_id
+GROUP BY s.genre
+ORDER BY total_minutes DESC;
+
+-- Q11. The single most-watched show by number of plays.
+SELECT s.title, COUNT(*) AS play_count
+FROM views v
+JOIN shows s ON v.show_id = s.show_id
+GROUP BY s.show_id, s.title
+ORDER BY play_count DESC, s.show_id
+LIMIT 1;
+
+-- Q12. Number of viewing records per subscription plan.
+SELECT u.plan, COUNT(*) AS view_count
+FROM views v
+JOIN users u ON v.user_id = u.user_id
+GROUP BY u.plan
+ORDER BY view_count DESC;
+
+-- Q13. The three most-engaged users by total minutes watched.
+SELECT u.full_name, SUM(v.minutes_watched) AS total_minutes
+FROM views v
+JOIN users u ON v.user_id = u.user_id
+GROUP BY u.user_id, u.full_name
+ORDER BY total_minutes DESC, u.user_id
+LIMIT 3;
